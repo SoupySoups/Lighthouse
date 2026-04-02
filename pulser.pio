@@ -1,0 +1,38 @@
+.program pulser
+; Measures every HIGH pulse on one input pin.
+;
+; For each pulse, pushes two 32-bit words to RX FIFO:
+;   1) low_ticks  = LOW duration before the pulse
+;   2) high_ticks = HIGH duration of the pulse
+;
+; Timing:
+;   State machine clock = 96 MHz
+;   Counting loop = 2 PIO cycles per measured tick
+;   Reported tick = 1 / 48 MHz = 20.833 ns
+
+.wrap_target
+wait 0 gpio 0        ; patched in C to the real GPIO
+
+    mov x, ~null     ; start counting LOW time
+
+count_low:
+    jmp pin got_rise
+    jmp x-- count_low
+
+got_rise:
+    mov isr, ~x
+    push block       ; low_ticks
+
+    mov x, ~null     ; start counting HIGH time
+
+count_high:
+    jmp pin still_high
+    jmp high_done
+
+still_high:
+    jmp x-- count_high
+
+high_done:
+    mov isr, ~x
+    push block       ; high_ticks
+.wrap
