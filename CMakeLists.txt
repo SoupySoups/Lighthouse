@@ -40,9 +40,6 @@ add_executable(Lighthouse Lighthouse.c )
 pico_set_program_name(Lighthouse "Lighthouse")
 pico_set_program_version(Lighthouse "0.1")
 
-# Generate PIO header
-pico_generate_pio_header(Lighthouse ${CMAKE_CURRENT_LIST_DIR}/pulser.pio)
-
 # Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(Lighthouse 0)
 pico_enable_stdio_usb(Lighthouse 1)
